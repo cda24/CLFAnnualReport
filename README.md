@@ -4,5 +4,5 @@ A LaTeX template for articles in the Central Laser Facility (CLF) annual report,
 `Main.tex` and `references.bib` required files, uses in-built example figures from the graphicx latex pacakge. 
 
 #### Build instructions
-This template builds directly with [`tectonic`](!https://tectonic-typesetting.github.io/en-US/) and is designed to require no additional tools or dependencies, such as Biber. It should also work with MiKTeX or other LaTeX engines, but this has not been tested.
+This template builds directly with [`tectonic`](https://tectonic-typesetting.github.io/en-US/) and is designed to require no additional tools or dependencies, such as Biber. It should also work with MiKTeX or other LaTeX engines, but this has not been tested.
 

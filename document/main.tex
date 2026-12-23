@@ -131,14 +131,15 @@
   \emph{\csuse{block@affil@#1}}%
 }
 
-% Automatically balance unique affiliation blocks across two columns
+% Automatically balance unique affiliation blocks across two columns with a buffer gap
 \newcommand{\renderauthors}{%
   \vspace{10pt}%
   \noindent
   \numdef{\halfcount}{(\value{blockcount} + 1) / 2}%
   %
-  % Left Column
-  \begin{minipage}[t]{\columnwidth + 0.65\columnsep}
+  % Left Column (48% of total width)
+  \begin{minipage}[t]{0.48\textwidth}
+    \raggedright % Prevents ugly wide word-spacing when long author lists wrap
     \setcounter{currentblock}{0}%
     \whileboolexpr{ test {\ifnumcomp{\value{currentblock}}{<}{\halfcount}} }{%
       \stepcounter{currentblock}%
@@ -147,8 +148,12 @@
     }%
   \end{minipage}%
   %
-  % Right Column
-  \begin{minipage}[t]{\columnwidth}
+  % Buffer space between left and right author columns (4% of total width)
+  \hspace{0.04\textwidth}%
+  %
+  % Right Column (48% of total width)
+  \begin{minipage}[t]{0.48\textwidth}
+    \raggedright
     \whileboolexpr{ test {\ifnumcomp{\value{currentblock}}{<}{\value{blockcount}}} }{%
       \stepcounter{currentblock}%
       \printgroupblock{\thecurrentblock}%
@@ -174,6 +179,16 @@
 
 %% Authors
 \addauthor{A. Author}{\affilco}
+\addauthor{A. Author}{\affilco}
+\addauthor{A. Author}{\affilco}
+\addauthor{A. Author}{\affilco}
+\addauthor{A. Author}{\affilco}
+\addauthor{A. Author}{\affilco}
+\addauthor{A. Author}{\affilco}
+\addauthor{A. Author}{\affilco}
+\addauthor{A. Author}{\affilco}
+\addauthor{A. Author}{\affilco}
+
 \addauthor{B. Buthor}{\affilcotwo}
 \addauthor{C. Cuthor}{\affilco, \affilcotwo}
 \addauthor{D. Duthor}{\affilco, \affilcotwo}

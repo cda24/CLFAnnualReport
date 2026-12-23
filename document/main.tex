@@ -1,0 +1,263 @@
+%%%%%%%%%%%%%%%%%%%% Imports %%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, 12pt, twocolumn]{article}
+
+\usepackage{amsmath,amsfonts,amssymb,amsthm,bm,mathtools}
+\usepackage{graphicx}
+% \usepackage{dcolumn}
+% \usepackage{url}
+\usepackage{flushend}
+\usepackage{titlesec}
+\usepackage{lipsum}
+% \usepackage{xparse}
+\usepackage{etoolbox}
+\usepackage{calc}
+\usepackage{xcolor}
+\usepackage[
+  font=it,           % Italicises the entire caption (both label and text)
+  labelsep=endash,   % Formats label as "Figure 1 - " instead of "Figure 1:"
+  skip=6pt           % Adds consistent spacing between the figure/table and the caption below it
+]{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[
+  numbers,       % Use numbered citations [1] instead of (Author, Year)
+  sort&compress  % Compresses consecutive citations like [1-3]
+]{natbib}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!70!black, % Color for internal links (figures, tables, equations, sections)
+  citecolor=green!50!black, % Color for bibliography citations
+  urlcolor=blue!70!black    % Color for external web URLs
+]{hyperref}
+\usepackage{doi}
+%%%%%%%%%%%%%%%%%%%% Setup %%%%%%%%%%%%%%%%%%%%
+\renewcommand \vec[1]{{\mathbf{#1}}}		
+
+\newcommand{\Eq}[1]{\mbox{Eq.~(\ref{#1})}}
+\newcommand{\Fig}[1]{\mbox{Fig.~\ref{#1}}}
+\newcommand{\Tab}[1]{\mbox{Table~\ref{#1}}}
+
+\setlength{\textheight}{24cm}
+\setlength{\textwidth}{17.5cm}
+\setlength{\oddsidemargin}{-0.75cm}
+\setlength{\evensidemargin}{-0.75cm}
+\setlength{\topmargin}{-1cm}
+\setlength{\headheight}{1cm}
+\setlength{\headsep}{0cm}
+
+\titleformat{\section}
+  {\normalfont\sffamily\normalsize\bfseries}
+  {\thesection}{1em}{}
+  
+\titleformat{\subsection}
+  {\normalfont\sffamily\normalsize\itshape}
+  {\thesubsection}{1em}{}
+  
+\makeatletter
+\let\@contact\@empty
+\newcommand\contact[1]{
+\def\@contact{#1}
+}
+\renewcommand{\maketitle}{
+\twocolumn[
+  \begin{@twocolumnfalse}		
+\setlength{\parindent}{0pt}
+\begin{flushleft}
+  {\Large\textsf{\textbf{\@title}}}
+  \vspace{10.0pt}\\
+  \small
+  \fbox{
+  \parbox{0.971\linewidth}{
+  \textsf{\textbf{Contact: }}{\texttt{\@contact}}
+  }
+  }
+
+  \@author
+\end{flushleft}
+%    \begin{abstract}
+%      ...
+%    \end{abstract}
+  \end{@twocolumnfalse}
+  ]
+}
+\makeatother
+
+% Authors Block Setup
+\newcounter{blockcount}
+\newcounter{currentblock}
+
+\makeatletter
+% Helper to define reusable affiliation shortcuts
+\NewDocumentCommand{\newaffil}{m +m}{%
+  \newcommand{#1}{#2}%
+}
+
+% Internal helper to append items into a clean expandable list
+\newcommand{\@addaffiltoitem}[1]{%
+  \ifx\@currentaffilstr\@empty
+    \def\@currentaffilstr{#1}%
+  \else
+    \appto\@currentaffilstr{\\[4pt]#1}%
+  \fi
+}
+
+% Syntax: \addauthor{Author Name}{\affilA} or \addauthor{Author Name}{\affilA, \affilB}
+\NewDocumentCommand{\addauthor}{m +m}{%
+  % Build the formatted affiliation macro cleanly before expanding
+  \def\@currentaffilstr{}%
+  \forcsvlist{\@addaffiltoitem}{#2}%
+  %
+  % Expand shortcuts safely to create a unique grouping ID
+  \begingroup
+    \let\\\relax
+    \protected@edef\expandedaffil{\@currentaffilstr}%
+    \xdef\affilhash{\detokenize\expandafter{\expandedaffil}}%
+  \endgroup
+  %
+  \ifcsdef{affil@id@\affilhash}{%
+    % Affiliation combination exists: append author name
+    \edef\targetid{\csuse{affil@id@\affilhash}}%
+    \csappto{block@authors@\targetid}{, #1}%
+  }{%
+    % New affiliation combination: create a new block
+    \stepcounter{blockcount}%
+    \csedef{affil@id@\affilhash}{\theblockcount}%
+    \csdef{block@authors@\theblockcount}{#1}%
+    \cslet{block@affil@\theblockcount}{\@currentaffilstr}%
+  }%
+}
+\makeatother
+
+% Internal helper to format a grouped block
+\newcommand{\printgroupblock}[1]{%
+  \textbf{\csuse{block@authors@#1}}\\
+  \emph{\csuse{block@affil@#1}}%
+}
+
+% Automatically balance unique affiliation blocks across two columns
+\newcommand{\renderauthors}{%
+  \vspace{10pt}%
+  \noindent
+  \numdef{\halfcount}{(\value{blockcount} + 1) / 2}%
+  %
+  % Left Column
+  \begin{minipage}[t]{\columnwidth + 0.65\columnsep}
+    \setcounter{currentblock}{0}%
+    \whileboolexpr{ test {\ifnumcomp{\value{currentblock}}{<}{\halfcount}} }{%
+      \stepcounter{currentblock}%
+      \printgroupblock{\thecurrentblock}%
+      \ifnumcomp{\value{currentblock}}{<}{\halfcount}{\vspace{10pt}\\}{}%
+    }%
+  \end{minipage}%
+  %
+  % Right Column
+  \begin{minipage}[t]{\columnwidth}
+    \whileboolexpr{ test {\ifnumcomp{\value{currentblock}}{<}{\value{blockcount}}} }{%
+      \stepcounter{currentblock}%
+      \printgroupblock{\thecurrentblock}%
+      \ifnumcomp{\value{currentblock}}{<}{\value{blockcount}}{\vspace{10pt}\\}{}%
+    }%
+  \end{minipage}%
+}
+
+%%%%%%%%%%%%%%%%%%%% Front Matter %%%%%%%%%%%%%%%%%%%%
+
+%% Affiliations
+\newaffil{\affilco}{
+  Department of Something,\\
+  University of Somewhere,\\
+  AB1 3CD, United Kingdom
+}
+
+\newaffil{\affilcotwo}{
+  Something Department,\\
+  Somewhere University,\\
+  AB1 3CD, United Kingdom
+}
+
+%% Authors
+\addauthor{A. Author}{\affilco}
+\addauthor{B. Buthor}{\affilcotwo}
+\addauthor{C. Cuthor}{\affilco, \affilcotwo}
+\addauthor{D. Duthor}{\affilco, \affilcotwo}
+\addauthor{E. Euthor}{\affilco, \affilcotwo}
+
+
+%% Title
+\title{A \LaTeX\ template for the CLF Annual Report}
+\author{\renderauthors}
+\contact{a.author@uni.ac.uk}
+
+%%%%%%%%%%%%%%%%%%%% Main %%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\maketitle
+
+\section*{Abstract}\label{sec:abstract}
+\lipsum[1]
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Equation}
+for example the electromagnetic force acting on a point charge $q$ moving with velocity $\mathbf{v}$ is given by the Lorentz force law:
+\begin{equation}
+  \mathbf{F} = q \left( \mathbf{E} + \mathbf{v} \times \mathbf{B} \right),
+  \label{eq:lorentz_force}
+\end{equation}
+where $\mathbf{E}$ is the electric field and $\mathbf{B}$ is the magnetic field. As shown in \Eq{eq:lorentz_force}, the magnetic component acts perpendicular to both the particle velocity and the magnetic field vector.
+
+\subsection{Citations}
+The lorentz force could have been read in reference \cite{chen2016introduction}.
+
+\subsection{Tables}
+Results sometimes include tables such as \Tab{tab:example_params}:
+\begin{table}[htbp]
+  \centering
+  \begin{tabularx}{\columnwidth}{Xcc}
+  %\begin{tabularx}{\textwidth}{Xccc}
+    \toprule
+    Configuration & Parameter A & Parameter B \\
+    \midrule
+    Baseline      & $1.00$ & $0.25$ \\
+    Case I        & $2.50$ & $0.50$ \\
+    Case II       & $5.00$ & $0.75$ \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Summary of experimental parameters and measured outcomes across test configurations.}
+  \label{tab:example_params}
+\end{table}
+
+\subsection{Figures}
+Or even figures
+
+\begin{figure}[htbp]
+  \centering
+  % Scales image to 95% of the single column's width
+  \includegraphics[width=0.95\columnwidth]{example-image-a}
+  \caption{A single-column figure. Using \texttt{\textbackslash columnwidth} ensures the graphic scales proportionally to fit within one column without overflowing into the margin or adjacent column.}
+  \label{fig:single_col}
+\end{figure}
+
+Here we discuss the impact of a double width \Fig{fig:double_col} compared to that of a single col \Fig{fig:single_col}
+
+\begin{figure*}[tbp]
+  \centering
+  % Scales image to 90% of the total text width across both columns
+  \includegraphics[width=0.90\textwidth]{example-image-b}
+  \caption{A wide figure spanning both columns. Note that \texttt{figure*} ignores the \texttt{[h]} (here) specifier in standard two-column mode and floats to the top of the next page.}
+  \label{fig:double_col}
+\end{figure*}
+
+\section{Discussion}
+\lipsum[1]
+
+\section{Conclusion}\label{sec:conclusion}
+\lipsum[1]
+
+%%%%%%%%%%%%%%%%%%%% Bibliography %%%%%%%%%%%%%%%%%%%%
+\bibliographystyle{unsrtnat} 
+\bibliography{references}   
+
+\end{document}
+

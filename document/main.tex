@@ -27,6 +27,7 @@
   urlcolor=blue!70!black    % Color for external web URLs
 ]{hyperref}
 \usepackage{doi}
+
 %%%%%%%%%%%%%%%%%%%% Setup %%%%%%%%%%%%%%%%%%%%
 \renewcommand \vec[1]{{\mathbf{#1}}}		
 
@@ -86,7 +87,7 @@
 \makeatletter
 % Helper to define reusable affiliation shortcuts
 \NewDocumentCommand{\newaffil}{m +m}{%
-  \newcommand{#1}{#2}%
+  \newcommand{#1}{\ignorespaces #2}%
 }
 
 % Internal helper to append items into a clean expandable list
@@ -179,16 +180,6 @@
 
 %% Authors
 \addauthor{A. Author}{\affilco}
-\addauthor{A. Author}{\affilco}
-\addauthor{A. Author}{\affilco}
-\addauthor{A. Author}{\affilco}
-\addauthor{A. Author}{\affilco}
-\addauthor{A. Author}{\affilco}
-\addauthor{A. Author}{\affilco}
-\addauthor{A. Author}{\affilco}
-\addauthor{A. Author}{\affilco}
-\addauthor{A. Author}{\affilco}
-
 \addauthor{B. Buthor}{\affilcotwo}
 \addauthor{C. Cuthor}{\affilco, \affilcotwo}
 \addauthor{D. Duthor}{\affilco, \affilcotwo}
